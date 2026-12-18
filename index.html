@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pro-rata refund calculator</title>
+<style>
+body{background:#eef5f4;color:#123439;font:17px/1.5 system-ui;margin:0;padding:6vh 1rem}
+main{max-width:30rem;margin:auto;background:white;padding:clamp(1rem,5vw,3rem);border-radius:20px}
+h1{line-height:1.15}label,output{display:block;margin:1em 0;font-weight:600}
+input{display:block;box-sizing:border-box;width:100%;font:inherit;border:1px solid #789;border-radius:8px;padding:.5em}
+output{background:#d5f6e7;padding:1em;border-radius:8px}
+</style>
+<main>
+<h1>Pro-rata refund calculator</h1>
+<p>Estimate the value of unused subscription days in the same currency as the price.</p>
+<label>Price paid<input id="price" inputmode="decimal" value="90.00"></label>
+<label>Total days<input id="days" inputmode="numeric" value="30"></label>
+<label>Days used<input id="used" inputmode="numeric" value="10"></label>
+<output aria-live="polite"></output>
+<small>Price × unused days ÷ total days. Rounded once to two decimals, with ties rounded up. Excludes fees and policy adjustments. All calculations stay on this device.</small>
+</main>
+<script>
+function estimate(price,days,used){
+  if(!/^\d+(\.\d{1,2})?$/.test(price)||!/^[1-9]\d*$/.test(days)||!/^\d+$/.test(used)||BigInt(used)>BigInt(days))return "Check the price and days. Used days cannot exceed total days."
+  const [whole,part=""]=price.split(".")
+  const cents=BigInt(whole+part.padEnd(2,"0"))
+  const total=BigInt(days)
+  const refund=(cents*(total-BigInt(used))+total/2n)/total
+  return "Estimated refund: "+refund/100n+"."+String(refund%100n).padStart(2,"0")
+}
+function update(){
+  const values=Array.from(document.querySelectorAll("input"),input=>input.value.trim())
+  document.querySelector("output").textContent=estimate(...values)
+}
+document.addEventListener("input",update)
+update()
+</script>
+</html>
